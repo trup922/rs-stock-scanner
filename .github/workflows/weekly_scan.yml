@@ -1,0 +1,50 @@
+name: Weekly RS Stock Scanner
+
+on:
+  # Runs every Friday at 11:30 UTC (5:00 PM IST)
+  schedule:
+    - cron: '30 11 * * 5'
+
+  # Allows you to run it manually with selectable periods from the Actions tab
+  workflow_dispatch:
+    inputs:
+      short_period:
+        description: 'Short RS Period'
+        required: true
+        default: '16'
+      long_period:
+        description: 'Long RS Period'
+        required: true
+        default: '52'
+      timeframe:
+        description: 'Timeframe (1d or 1wk)'
+        required: true
+        default: '1wk'
+      strict_mode:
+        description: 'Strict same-bar cross? (true/false)'
+        required: true
+        default: 'false'
+
+jobs:
+  run-scanner:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install yfinance pandas tabulate
+
+      - name: Run RS Scanner
+        env:
+          SHORT_PERIOD: ${{ github.event.inputs.short_period || '16' }}
+          LONG_PERIOD: ${{ github.event.inputs.long_period || '52' }}
+          TIMEFRAME: ${{ github.event.inputs.timeframe || '1wk' }}
+          STRICT_MODE: ${{ github.event.inputs.strict_mode || 'false' }}
+        run: python scanner.py
